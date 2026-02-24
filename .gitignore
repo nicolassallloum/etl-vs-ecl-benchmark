@@ -5,3 +5,5 @@ __pycache__/
 pgdata/
 neo4jdata/
 .DS_Store
+# Generated benchmark data
+data/*.csv
