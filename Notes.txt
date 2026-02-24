@@ -20,3 +20,5 @@ docker ps
 python3 etl_pipeline/load_etl.py
 python3 etl_pipeline/benchmark_etl.py
 
+python3 ecl_pipeline/load_graph.py
+python3 ecl_pipeline/benchmark_ecl.py
