@@ -1,0 +1,22 @@
+docker --version
+python3 --version
+git --version
+
+mkdir etl-vs-ecl-benchmark
+cd etl-vs-ecl-benchmark
+mkdir -p data etl_pipeline ecl_pipeline
+
+python3 -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/Mac:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+python3 data/generate_data.py
+
+docker compose up -d
+docker ps
+
+python3 etl_pipeline/load_etl.py
+python3 etl_pipeline/benchmark_etl.py
+
