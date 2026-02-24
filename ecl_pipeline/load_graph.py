@@ -1,26 +1,21 @@
 import os
+import time
 import pandas as pd
 from neo4j import GraphDatabase
 from dotenv import load_dotenv
 
-load_dotenv()
-
 ROOT = os.path.dirname(os.path.dirname(__file__))
+load_dotenv(os.path.join(ROOT, ".env"))
+
 CUSTOMERS_CSV = os.path.join(ROOT, "data", "customers.csv")
 TX_CSV = os.path.join(ROOT, "data", "transactions.csv")
 MODEL_CYPHER = os.path.join(ROOT, "ecl_pipeline", "graph_model.cypher")
 
 
 def execute_cypher_script(session, file_path):
-    """
-    Executes a full cypher file.
-    Splits statements safely by semicolon.
-    Removes comment-only lines.
-    """
     with open(file_path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    # Remove full-line comments
     lines = []
     for line in content.splitlines():
         stripped = line.strip()
@@ -28,21 +23,19 @@ def execute_cypher_script(session, file_path):
             lines.append(line)
 
     cleaned_script = "\n".join(lines)
-
-    # Split by semicolon
     statements = [stmt.strip() for stmt in cleaned_script.split(";") if stmt.strip()]
 
     for stmt in statements:
         session.run(stmt)
 
 
-def main(batch_size=2000):
+def main(batch_size=250):
+
+    total_start = time.perf_counter()
+
     uri = os.getenv("NEO4J_URI")
     user = os.getenv("NEO4J_USER")
     pwd = os.getenv("NEO4J_PASS")
-
-    if not all([uri, user, pwd]):
-        raise ValueError("❌ Missing Neo4j environment variables in .env file")
 
     print("🔗 Connecting to Neo4j...")
     driver = GraphDatabase.driver(uri, auth=(user, pwd))
@@ -60,9 +53,10 @@ def main(batch_size=2000):
             execute_cypher_script(session, MODEL_CYPHER)
 
             # -------------------------
-            # Load Customer Nodes
+            # Load Customers
             # -------------------------
             print("⬆️ Loading Customer nodes...")
+            start_customers = time.perf_counter()
 
             query_customers = """
             UNWIND $rows AS row
@@ -78,12 +72,15 @@ def main(batch_size=2000):
                 batch = customer_rows[i:i + batch_size]
                 session.run(query_customers, rows=batch)
 
+            customers_time = time.perf_counter() - start_customers
+
             print(f"   ✔ Loaded {len(customer_rows)} customers")
 
             # -------------------------
-            # Create Relationships
+            # Load Relationships
             # -------------------------
             print("🔗 Creating TRANSFERRED_TO relationships...")
+            start_tx = time.perf_counter()
 
             query_tx = """
             UNWIND $rows AS row
@@ -99,9 +96,18 @@ def main(batch_size=2000):
                 batch = tx_rows[i:i + batch_size]
                 session.run(query_tx, rows=batch)
 
+            tx_time = time.perf_counter() - start_tx
+
+            total_time = time.perf_counter() - total_start
+
             print(f"   ✔ Created {len(tx_rows)} relationships")
 
-            print("✅ Neo4j ECL load complete.")
+            print("\n✅ Neo4j ECL load complete.")
+            print("====================================")
+            print(f"Customers load time        : {customers_time:.4f} sec")
+            print(f"Relationships load time    : {tx_time:.4f} sec")
+            print(f"Total ECL process time     : {total_time:.4f} sec")
+            print("====================================")
 
     finally:
         driver.close()

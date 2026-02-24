@@ -58,3 +58,37 @@ This demonstrates that:
 
 - Relational databases are excellent for structured analytics.
 - Graph databases excel at deep relationship traversal and network intelligence.
+
+
+## Large Scale Benchmark (1M Customers / 3M Transactions)
+
+Fraud detection within 1–3 hops from HIGH-risk customers.
+
+### Load Performance
+
+| Engine | Total Load Time |
+|--------|----------------|
+| PostgreSQL (ETL) | 270.83 sec |
+| Neo4j (ECL) | 886.25 sec |
+
+Observation:
+Relational ingestion using COPY is ~3.3x faster than graph ingestion.
+
+---
+
+### Query Performance
+
+| Engine | Query Time | Rows |
+|--------|-----------|------|
+| PostgreSQL (Recursive CTE) | 116.30 sec | 301,487 |
+| Neo4j (Graph Traversal) | 22.99 sec | 301,487 |
+
+Observation:
+Graph traversal is ~5x faster for recursive fraud detection logic.
+
+---
+
+### Architectural Insight
+
+- ETL pipelines are optimal for structured reporting & aggregation.
+- ECL (Graph) architectures are optimal for relationship-heavy analytics (fraud, AML, KYC networks, blockchain intelligence).
