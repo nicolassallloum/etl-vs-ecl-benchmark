@@ -3,7 +3,8 @@ import pandas as pd
 import psycopg2
 from dotenv import load_dotenv
 
-load_dotenv()
+ROOT = os.path.dirname(os.path.dirname(__file__))
+load_dotenv(os.path.join(ROOT, ".env"))
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
 CUSTOMERS_CSV = os.path.join(ROOT, "data", "customers.csv")

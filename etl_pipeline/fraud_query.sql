@@ -21,4 +21,4 @@ JOIN customers c
   ON c.customer_id = n.current_receiver
 WHERE c.risk_level = 'HIGH'
 ORDER BY customer_id
-LIMIT 50;
+;

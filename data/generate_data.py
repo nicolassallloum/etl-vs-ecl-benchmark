@@ -7,8 +7,8 @@ CUSTOMERS_CSV = os.path.join(OUT_DIR, "customers.csv")
 TX_CSV = os.path.join(OUT_DIR, "transactions.csv")
 
 def main(
-    n_customers=5000,
-    n_transactions=15000,
+    n_customers=500000,
+    n_transactions=1500000,
     seed=42,
     high_risk_ratio=0.01
 ):

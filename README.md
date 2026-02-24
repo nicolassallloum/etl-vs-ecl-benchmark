@@ -39,3 +39,22 @@ python etl_pipeline/benchmark_etl.py
 # 5) ECL (Neo4j)
 python ecl_pipeline/load_graph.py
 python ecl_pipeline/benchmark_ecl.py
+
+
+## Scaled Benchmark (50K Customers / 500K Transactions)
+
+Fraud detection within 1–3 hops of HIGH-risk customers.
+
+| Engine | Approach | Rows | Execution Time |
+|--------|----------|------|----------------|
+| PostgreSQL | Recursive CTE (JOIN-based traversal) | 150,749 | 17.80 sec |
+| Neo4j | Native Graph Traversal | 150,749 | 4.64 sec |
+
+### Observation
+
+At scale, Neo4j graph traversal was approximately **3.8x faster** than recursive relational traversal.
+
+This demonstrates that:
+
+- Relational databases are excellent for structured analytics.
+- Graph databases excel at deep relationship traversal and network intelligence.

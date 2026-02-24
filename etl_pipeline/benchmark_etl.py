@@ -2,7 +2,8 @@ import os, time
 import psycopg2
 from dotenv import load_dotenv
 
-load_dotenv()
+ROOT = os.path.dirname(os.path.dirname(__file__))
+load_dotenv(os.path.join(ROOT, ".env"))
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
 QUERY_SQL = os.path.join(ROOT, "etl_pipeline", "fraud_query.sql")

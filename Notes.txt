@@ -22,3 +22,29 @@ python3 etl_pipeline/benchmark_etl.py
 
 python3 ecl_pipeline/load_graph.py
 python3 ecl_pipeline/benchmark_ecl.py
+
+
+git init
+git add .
+git commit -m "ETL vs ECL benchmark project (Postgres vs Neo4j)"
+
+
+git branch -M main
+git remote add origin https://github.com/<YOUR_USERNAME>/etl-vs-ecl-benchmark.git
+git push -u origin main
+
+git add .
+git commit -m "Initial commit: ETL vs ECL benchmark (Postgres vs Neo4j)"
+
+git branch -M main
+git remote add origin https://github.com/nicolassallloum/etl-vs-ecl-benchmark.git
+git remote set-url origin https://github.com/nicolassallloum/etl-vs-ecl-benchmark.git
+git push -u origin main
+git status
+git remote -v
+git config --global credential.helper store
+
+docker exec -it etl_postgres psql -U postgres
+
+docker compose down -v
+docker compose up -d
